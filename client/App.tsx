@@ -42,10 +42,10 @@ function InputBar({ editor }: { editor: Editor }) {
 
 			try {
 				const formData = new FormData(e.currentTarget)
-				const value = formData.get('input') as string
+				const description = formData.get('description') as string
 
-				// We call the ai module with the value from the input field and get back a promise and a cancel function
-				const { promise, cancel } = ai.prompt({ message: value, stream: true })
+				// We call the ai module with the description and get back a promise and a cancel function
+				const { promise, cancel } = ai.prompt({ message: description, stream: true })
 
 				// Stash the cancel function so we can call it if the user clicks the button again
 				rCancelFn.current = cancel
@@ -71,8 +71,8 @@ function InputBar({ editor }: { editor: Editor }) {
 	return (
 		<div className="prompt-input">
 			<form onSubmit={handleSubmit}>
-				<input name="input" type="text" autoComplete="off" placeholder="Enter your prompt…" />
-				<button>{isGenerating ? <DefaultSpinner /> : 'Send'}</button>
+				<input name="description" type="text" autoComplete="off" placeholder="Describe what the current whiteboard content represents…" />
+				<button>{isGenerating ? <DefaultSpinner /> : 'Generate Examples'}</button>
 			</form>
 		</div>
 	)

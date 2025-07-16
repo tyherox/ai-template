@@ -2,6 +2,7 @@ import { ExecutionContext } from '@cloudflare/workers-types'
 import { WorkerEntrypoint } from 'cloudflare:workers'
 import { AutoRouter, cors, error, IRequest } from 'itty-router'
 import { generate } from './routes/generate'
+import { generateExamples } from './routes/generateExamples'
 import { stream } from './routes/stream'
 import { Environment } from './types'
 
@@ -16,6 +17,7 @@ const router = AutoRouter<IRequest, [env: Environment, ctx: ExecutionContext]>({
 	},
 })
 	.post('/generate', generate)
+	.post('/generateExamples', generateExamples)
 	.post('/stream', stream)
 
 export default class extends WorkerEntrypoint<Environment> {

@@ -22,6 +22,7 @@ export class TldrawAiDurableObject extends DurableObject<Environment> {
 		// when we get a connection request, we stash the room id if needed and handle the connection
 		.post('/generate', (request) => this.generate(request))
 		.post('/stream', (request) => this.stream(request))
+		.post('/generateExamples', (request) => this.generateExamples(request))
 		.post('/cancel', (request) => this.cancel(request))
 
 	// `fetch` is the entry point for all requests to the Durable Object
@@ -59,6 +60,30 @@ export class TldrawAiDurableObject extends DurableObject<Environment> {
 			})
 		} catch (error: any) {
 			console.error('AI response error:', error)
+			return new Response('An internal server error occurred.', {
+				status: 500,
+			})
+		}
+	}
+
+	/**
+	 * Generate examples from existing whiteboard content.
+	 *
+	 * @param request - The request object containing the prompt.
+	 * @returns A Promise that resolves to a Response object containing the generated examples.
+	 */
+	private async generateExamples(request: Request) {
+		const prompt = (await request.json()) as TLAiSerializedPrompt
+
+		try {
+			const response = await this.service.generateExamples(prompt)
+
+			// Send back the response as a JSON object
+			return new Response(JSON.stringify(response), {
+				headers: { 'Content-Type': 'application/json' },
+			})
+		} catch (error: any) {
+			console.error('Example generation error:', error)
 			return new Response('An internal server error occurred.', {
 				status: 500,
 			})

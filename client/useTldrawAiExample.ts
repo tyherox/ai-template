@@ -17,10 +17,10 @@ const STATIC_TLDRAWAI_OPTIONS: TldrawAiOptions = {
 	// Transforms that will be applied to the prompt before it's
 	// sent and to changes as they're received.
 	transforms: [SimpleIds, ShapeDescriptions, SimpleCoordinates],
-	// A function that calls the backend and return generated changes.
-	// See worker/do/OpenAiService.ts#generate for the backend part.
+	// A function that calls the backend and return generated examples.
+	// See worker/do/OpenAiService.ts#generateExamples for the backend part.
 	generate: async ({ prompt, signal }) => {
-		const res = await fetch('/generate', {
+		const res = await fetch('/generateExamples', {
 			method: 'POST',
 			body: JSON.stringify(prompt),
 			headers: {
@@ -29,15 +29,16 @@ const STATIC_TLDRAWAI_OPTIONS: TldrawAiOptions = {
 			signal,
 		})
 
-		const result: TLAiResult = await res.json()
+		const result = await res.json()
+		console.log('Generated examples:', result)
 
-		return result.changes
+		// Return empty changes since we're just generating examples, not modifying the canvas
+		return []
 	},
-	// A function similar to `generate` but that will stream changes from
-	// the AI as they are ready. See worker/do/OpenAiService.ts#stream for
-	// the backend part.
+	// A function similar to `generate` but that will call generateExamples
+	// and log the results to console.
 	stream: async function* ({ prompt, signal }) {
-		const res = await fetch('/stream', {
+		const res = await fetch('/generateExamples', {
 			method: 'POST',
 			body: JSON.stringify(prompt),
 			headers: {
@@ -46,38 +47,10 @@ const STATIC_TLDRAWAI_OPTIONS: TldrawAiOptions = {
 			signal,
 		})
 
-		if (!res.body) {
-			throw Error('No body in response')
-		}
+		const result = await res.json()
+		console.log('Generated examples (stream):', result)
 
-		const reader = res.body.getReader()
-		const decoder = new TextDecoder()
-		let buffer = ''
-
-		try {
-			while (true) {
-				const { value, done } = await reader.read()
-				if (done) break
-
-				buffer += decoder.decode(value, { stream: true })
-				const events = buffer.split('\n\n')
-				buffer = events.pop() || ''
-
-				for (const event of events) {
-					const match = event.match(/^data: (.+)$/m)
-					if (match) {
-						try {
-							const change: TLAiChange = JSON.parse(match[1])
-							yield change
-						} catch (err) {
-							console.error(err)
-							throw Error(`JSON parsing error: ${match[1]}`)
-						}
-					}
-				}
-			}
-		} finally {
-			reader.releaseLock()
-		}
+		// Don't yield any changes since we're just generating examples
+		return
 	},
 }

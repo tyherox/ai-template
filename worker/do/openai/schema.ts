@@ -23,12 +23,7 @@ const SimpleFill = z.enum(['none', 'tint', 'semi', 'solid', 'pattern'])
 
 export type ISimpleFill = z.infer<typeof SimpleFill>
 
-const SimpleLabel = z.string().or(
-	z.object({
-		type: z.string(),
-		content: z.array(z.any()),
-	})
-)
+const SimpleLabel = z.string();
 
 const SimpleRectangleShape = z.object({
 	type: z.literal('rectangle'),
@@ -205,3 +200,35 @@ export const ModelResponse = z.object({
 export type IModelResponse = z.infer<typeof ModelResponse>
 
 export const RESPONSE_FORMAT = zodResponseFormat(ModelResponse, 'event')
+
+// Example generation schema
+export const ExampleGenerationResponse = z.object({
+	user_prompt: z.string(),
+	assistant_response: z.object({
+		long_description_of_strategy: z.string(),
+		events: z.array(SimpleEvent),
+	})
+})
+
+// Response that includes debugging info
+export const ExampleGenerationResponseWithDebug = z.object({
+	user_prompt: z.string(),
+	assistant_response: z.object({
+		long_description_of_strategy: z.string(),
+		events: z.array(SimpleEvent),
+	}),
+	debug_info: z.object({
+		whiteboard_content: z.any(), // The simplified canvas content used by OpenAI
+		viewport: z.object({
+			x: z.number(),
+			y: z.number(),
+			width: z.number(),
+			height: z.number(),
+		})
+	})
+})
+
+export type IExampleGenerationResponse = z.infer<typeof ExampleGenerationResponse>
+export type IExampleGenerationResponseWithDebug = z.infer<typeof ExampleGenerationResponseWithDebug>
+
+export const EXAMPLE_GENERATION_RESPONSE_FORMAT = zodResponseFormat(ExampleGenerationResponse, 'examples')

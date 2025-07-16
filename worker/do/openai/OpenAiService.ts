@@ -3,7 +3,9 @@ import OpenAI from 'openai'
 import { TldrawAiBaseService } from '../../TldrawAiBaseService'
 import { Environment } from '../../types'
 import { generateEvents } from './generate'
+import { generateExamples } from './generateExamples'
 import { getTldrawAiChangesFromSimpleEvents } from './getTldrawAiChangesFromSimpleEvents'
+import { IExampleGenerationResponseWithDebug } from './schema'
 import { streamEvents } from './stream'
 
 export class OpenAiService extends TldrawAiBaseService {
@@ -30,5 +32,11 @@ export class OpenAiService extends TldrawAiBaseService {
 				yield change
 			}
 		}
+	}
+
+	async generateExamples(prompt: TLAiSerializedPrompt): Promise<IExampleGenerationResponseWithDebug> {
+		const examples = await generateExamples(this.openai, prompt)
+		if (this.env.LOG_LEVEL === 'debug') console.log(examples)
+		return examples
 	}
 }
